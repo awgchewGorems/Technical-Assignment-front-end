@@ -1,1 +1,58 @@
-<p>sidebar works!</p>
+<div class="sidebar" [class.collapsed]="isCollapsed">
+  <!-- Header with clickable logo -->
+  <div class="sidebar-header">
+    <h3 
+      class="logo-clickable" 
+      (click)="handleLogoClick()"
+      title="Go to Profile"
+    >
+      {{ isCollapsed ? "👤" : "Profile" }}
+    </h3>
+    <button
+      class="toggle-btn"
+      (click)="toggleSidebar()"
+    >
+      {{ isCollapsed ? "→" : "←" }}
+    </button>
+  </div>
+
+  <!-- Navigation Links -->
+  <nav class="sidebar-nav">
+    @for (item of menuItems; track item.path) {
+      <a
+        [routerLink]="item.path"
+        class="nav-item"
+        [class.active]="isActiveRoute(item.path)"
+        routerLinkActive="active"
+      >
+        <span class="nav-icon">{{ item.icon }}</span>
+        @if (!isCollapsed) {
+          <span class="nav-label">{{ item.label }}</span>
+        }
+      </a>
+    }
+  </nav>
+
+  <!-- User info and logout -->
+  <div class="sidebar-footer">
+    @if (!isCollapsed && user) {
+      <div class="user-info">
+        <div class="user-avatar">
+          {{ user['role']?.['rolename'] }}
+        </div>
+        <div class="user-details">
+          <div class="username">{{ user['userName'] }}</div>
+          <div class="user-role">{{ user['role']?.['rolename'] }}</div>
+        </div>
+      </div>
+    }
+    <button (click)="logout()" class="btn btn-outline-danger w-100 logout-btn">
+      {{ !isCollapsed ? "Logout" : "🚪" }}
+    </button>
+  </div>
+</div>
+
+<!-- Overlay for mobile -->
+@if (!isCollapsed) {
+  <div class="sidebar-overlay" (click)="toggleSidebar()"></div>
+}

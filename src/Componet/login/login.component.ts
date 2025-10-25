@@ -19,12 +19,19 @@ export class LoginComponent implements OnInit {
 
   constructor(private service: AuthServiceService, private fb: FormBuilder, private router: Router) {
     this.loginForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
+      email: ['', [Validators.required]],
       password: ['', [Validators.required, Validators.minLength(6)]]
     });
   }
 
   ngOnInit(): void {}
+
+  ngAfterViewInit(): void {
+    // If already logged in, redirect to main area
+    if (this.service.isLoggedIn()) {
+      this.router.navigate(['/main']);
+    }
+  }
 
   get f() {
     return this.loginForm.controls;
@@ -43,7 +50,7 @@ export class LoginComponent implements OnInit {
     this.service.login(email, password).subscribe({
       next: () => {
         this.loading = false;
-        this.router.navigate(['/']);
+        this.router.navigate(['/main']);
       },
       error: (err) => {
         this.loading = false;

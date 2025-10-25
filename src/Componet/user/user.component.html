@@ -1,1 +1,459 @@
-<p>user works!</p>
+<div class="user-management">
+  <!-- Header with My Profile button -->
+  <div class="user-header">
+    <h1>User Management</h1>
+    <!-- <button 
+      class="btn-primary"
+      (click)="handleEditMyProfile()"
+    >
+      👤 My Profile
+    </button> -->
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button 
+      class="tab" 
+      [class.active]="activeTab === 'users'"
+      (click)="activeTab = 'users'"
+    >
+      Users ({{ users.length }})
+    </button>
+    <button 
+      class="tab" 
+      [class.active]="activeTab === 'roles'"
+      (click)="activeTab = 'roles'"
+    >
+      Roles ({{ roles.length }})
+    </button>
+    <button 
+      class="tab" 
+      [class.active]="activeTab === 'userroles'"
+      (click)="activeTab = 'userroles'"
+    >
+      User Roles ({{ userRoles.length }})
+    </button>
+  </div>
+
+  <!-- Users Tab -->
+  @if (activeTab === 'users') {
+    <div class="tab-content">
+      <div class="table-header">
+        <h2>All Users</h2>
+      </div>
+
+      <!-- Users Table -->
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>First Name</th>
+              <th>Middle Name</th>
+              <th>Last Name</th>
+              <th>Email</th>
+              <th>Address</th>
+              <th>Username</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of users; track user._id) {
+              <tr>
+                <td>{{ user.FName }}</td>
+                <td>{{ user.MName || '-' }}</td>
+                <td>{{ user.LName }}</td>
+                <td>{{ user.Email }}</td>
+                <td>{{ user.Address || '-' }}</td>
+                <td>{{ user.UserName }}</td>
+                <td>
+                  <div class="action-buttons">
+                    <button 
+                      class="btn-view"
+                      (click)="handleUserClick(user)"
+                    >
+                      👁️ View
+                    </button>
+                    <button 
+                      class="btn-edit"
+                      (click)="openEditUserPopup(user)"
+                    >
+                      ✏️ Edit
+                    </button>
+                    <button 
+                      class="btn-delete"
+                      (click)="handleDeleteUser(user.UserId)"
+                    >
+                      🗑️ Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Roles Tab -->
+  @if (activeTab === 'roles') {
+    <div class="tab-content">
+      <div class="table-header">
+        <h2>All Roles</h2>
+        <button 
+          class="btn-primary"
+          (click)="showRoleForm = !showRoleForm"
+        >
+          {{ showRoleForm ? 'Cancel' : '➕ Add New Role' }}
+        </button>
+      </div>
+
+      <!-- Role Form -->
+      @if (showRoleForm) {
+        <div class="form-container">
+          <form (ngSubmit)="handleRoleSubmit($event)">
+            <h3>Create New Role</h3>
+            <div class="form-group">
+              <label>Role Name:</label>
+              <input
+                type="text"
+                [(ngModel)]="roleForm.rolename"
+                name="rolename"
+                required
+                placeholder="Enter role name"
+              />
+            </div>
+            <div class="form-group">
+              <label>Description:</label>
+              <textarea
+                [(ngModel)]="roleForm.description"
+                name="description"
+                required
+                placeholder="Enter role description"
+                rows="4"
+              ></textarea>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-submit" [disabled]="loading">
+                {{ loading ? 'Creating...' : 'Create Role' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      }
+
+      <!-- Roles Table -->
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Role Name</th>
+              <th>Description</th>
+              <!-- <th>Status</th> -->
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (role of roles; track role._id) {
+              <tr>
+                <td>{{ role.RoleName }}</td>
+                <td>{{ role.Description }}</td>
+                <!-- <td>
+                  <span class="status-badge" [class.active]="role.IsActive" [class.inactive]="!role.IsActive">
+                    {{ role.IsActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </td> -->
+                <td>
+                  <div class="action-buttons">
+                    <!-- <button 
+                      class="btn-toggle" 
+                      [class.btn-warning]="!role.IsActive" 
+                      [class.btn-success]="role.IsActive"
+                      (click)="handleRoleUpdate(role._id, { IsActive: !role.IsActive })"
+                    >
+                      {{ role.IsActive ? 'Deactivate' : 'Activate' }}
+                    </button> -->
+                    <button 
+                      class="btn-delete"
+                      (click)="handleRoleDelete(role.Roleid)"
+                    >
+                      🗑️ Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- User Roles Tab -->
+  @if (activeTab === 'userroles') {
+    <div class="tab-content">
+      <div class="table-header">
+        <h2>User Role Assignments</h2>
+        <button 
+          class="btn-primary"
+          (click)="showUserRoleForm = !showUserRoleForm"
+        >
+          {{ showUserRoleForm ? 'Cancel' : '➕ Assign New Role' }}
+        </button>
+      </div>
+
+      <!-- User Role Form -->
+      @if (showUserRoleForm) {
+        <div class="form-container">
+          <form (ngSubmit)="handleUserRoleSubmit($event)">
+            <h3>Assign Role to User</h3>
+            <div class="form-group">
+              <label>User:</label>
+              <select
+                [(ngModel)]="userRoleForm.userId"
+                name="userId"
+                required
+                class="form-select"
+              >
+                <option value="">Select User</option>
+                @for (user of users; track user.UserId) {
+                  <option [value]="user.UserId">
+                    {{ user.FName }} {{ user.LName }} ({{ user.UserName }})
+                  </option>
+                }
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Role:</label>
+              <select
+                [(ngModel)]="userRoleForm.roleId"
+                name="roleId"
+                required
+                class="form-select"
+              >
+                <option value="">Select Role</option>
+                @for (role of roles; track role.Roleid) {
+                  <option [value]="role.Roleid">
+                    {{ role.RoleName }}
+                  </option>
+                }
+              </select>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-submit" [disabled]="loading">
+                {{ loading ? 'Assigning...' : 'Assign Role' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      }
+
+      <!-- User Roles Table -->
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Role</th>
+              <th>Role Description</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (userRole of userRoles; track userRole._id) {
+              <tr>
+             
+                <td>{{ userRole.RoleName }}</td>
+                <td>{{ userRole.Description }}</td>
+                <td>
+                  <span class="status-badge" [class.active]="userRole.IsActive">
+                    {{ userRole.IsActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+                <td>
+                  <button 
+                    class="btn-delete"
+                    (click)="handleUserRoleDelete(userRole)"
+                  >
+                    🗑️ Remove
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Edit User Popup -->
+  @if (showEditUserPopup && selectedUser) {
+    <div class="popup-overlay">
+      <div class="popup-content large">
+        <div class="popup-header">
+          <h3>Edit User</h3>
+          <button 
+            class="btn-close"
+            (click)="closeEditUserPopup()"
+          >
+            ×
+          </button>
+        </div>
+        <div class="popup-body">
+          <form (ngSubmit)="handleUserUpdate($event)" class="user-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="fname">First Name *</label>
+                <input
+                  id="fname"
+                  type="text"
+                  [(ngModel)]="editUserForm.FName"
+                  name="FName"
+                  required
+                  placeholder="Enter first name"
+                  class="form-input"
+                >
+              </div>
+              <div class="form-group">
+                <label for="mname">Middle Name</label>
+                <input
+                  id="mname"
+                  type="text"
+                  [(ngModel)]="editUserForm.MName"
+                  name="MName"
+                  placeholder="Enter middle name"
+                  class="form-input"
+                >
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="lname">Last Name *</label>
+                <input
+                  id="lname"
+                  type="text"
+                  [(ngModel)]="editUserForm.LName"
+                  name="LName"
+                  required
+                  placeholder="Enter last name"
+                  class="form-input"
+                >
+              </div>
+              <div class="form-group">
+                <label for="username">Username *</label>
+                <input
+                  id="username"
+                  type="text"
+                  [(ngModel)]="editUserForm.UserName"
+                  name="UserName"
+                  required
+                  placeholder="Enter username"
+                  class="form-input"
+                >
+              </div>
+            </div>
+
+            <div class="form-group full-width">
+              <label for="email">Email Address *</label>
+              <input
+                id="email"
+                type="email"
+                [(ngModel)]="editUserForm.Email"
+                name="Email"
+                required
+                placeholder="Enter email address"
+                class="form-input"
+              >
+            </div>
+
+            <div class="form-group full-width">
+              <label for="address">Address</label>
+              <textarea
+                id="address"
+                [(ngModel)]="editUserForm.Address"
+                name="Address"
+                placeholder="Enter full address"
+                rows="3"
+                class="form-textarea"
+              ></textarea>
+            </div>
+
+          
+          </form>
+        </div>
+        <div class="popup-footer">
+          <button 
+            class="btn-secondary"
+            (click)="closeEditUserPopup()"
+          >
+            Cancel
+          </button>
+          <button 
+            class="btn-primary"
+            (click)="handleUserUpdate($event)"
+            [disabled]="loading"
+          >
+            {{ loading ? 'Updating...' : 'Update User' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- User Details Popup -->
+  @if (showUserPopup && userDetails) {
+    <div class="popup-overlay">
+      <div class="popup-content large">
+        <div class="popup-header">
+          <h3>User Details</h3>
+          <button 
+            class="btn-close"
+            (click)="showUserPopup = false"
+          >
+            ×
+          </button>
+        </div>
+        <div class="popup-body">
+          <div class="detail-section">
+            <h4>Basic Information</h4>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <label>First Name:</label>
+                <span>{{ userDetails.FName }}</span>
+              </div>
+              <div class="detail-item">
+                <label>Middle Name:</label>
+                <span>{{ userDetails.MName || '-' }}</span>
+              </div>
+              <div class="detail-item">
+                <label>Last Name:</label>
+                <span>{{ userDetails.LName }}</span>
+              </div>
+              <div class="detail-item">
+                <label>Username:</label>
+                <span>{{ userDetails.UserName }}</span>
+              </div>
+              <div class="detail-item">
+                <label>Email:</label>
+                <span>{{ userDetails.Email }}</span>
+              </div>
+              <div class="detail-item">
+                <label>Address:</label>
+                <span>{{ userDetails.Address || '-' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="popup-footer">
+          <button 
+            class="btn-secondary"
+            (click)="showUserPopup = false"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
